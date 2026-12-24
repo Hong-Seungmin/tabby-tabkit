@@ -207,7 +207,7 @@ export const de: Catalog = {
     's.help.ask': 'Zeigt bei jedem Start von Tabby eine Auswahl: letzte Sitzung, gespeicherte Gruppe oder leerer Start.',
     's.help.none': 'TabKit öffnet keine Tabs. Tabby startet mit seinem Standardverhalten.',
     's.help.onActivate': 'Beim Öffnen der Gruppe werden die Tabs nicht sofort verbunden: Sie warten als Standby-Tabs und verbinden und authentifizieren sich erst beim ersten Anklicken. So löst das Öffnen einer Gruppe mit vielen Servern keine Flut von Verbindungen und Passwortabfragen aus.',
-    's.help.immediate': 'Verbindet diesen Tab sofort, wenn die Gruppe geöffnet wird.',
+    's.help.immediate': 'Verbindet diesen Tab sofort, wenn die Gruppe geöffnet wird. Bei Servern, die ein Passwort verlangen, erscheint die Abfrage sofort, auch wenn gerade ein anderer Tab angezeigt wird.',
     's.startupGroups.title': 'Beim Start zu öffnende Gruppen',
     's.startupGroups.desc': 'Aktivierte Gruppen werden von oben nach unten geöffnet. Mit ⠿ ziehen, um die Reihenfolge zu ändern',
     's.dragToReorder': 'Zum Umsortieren ziehen',

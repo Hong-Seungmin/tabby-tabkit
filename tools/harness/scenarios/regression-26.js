@@ -1,0 +1,25 @@
+// 회귀 시나리오 26 (0.7.1): '바로 열기' 탭은 그룹을 열자마자 실제로 연결된다
+// 이전 버전은 '바로 열기' SSH 탭도 처음 볼 때 연결했다 (Tabby가 화면이 붙은 터미널만 세션을 시작하므로).
+// 판정은 탭 종류가 아니라 실제 SSH 세션이 열렸는지(session.open)로 한다. 보지 않은 탭이 대상이다.
+// 준비: 테스트 SSH 서버(127.0.0.1:2222)와 poc-auto1 프로필(인증 없이 로그인)
+const panes = "const s=window.__tabkit; const panes = t => t.getAllTabs ? t.getAllTabs() : [t];"
+const byTitle = "const find = name => s.app.tabs.find(t => (t.customTitle || t.title || '').includes(name));"
+module.exports = [
+  { key: 'Escape' }, { wait: 400 },
+  { eval: "const s=window.__tabkit; for (const t of [...s.app.tabs]) t.destroy(); s.cfg.saved = s.cfg.saved.filter(g => g.name !== 'R26'); s.cfg.connectOnActivate = true; await s.config.save(); await s.zone.run(() => s.transfer.importText(JSON.stringify({ groups: [{ name: 'R26', tabs: [ { profile: 'poc-auto1', title: 'r26-first', connect: 'immediate' }, { profile: 'poc-auto1', title: 'r26-now-a', connect: 'immediate' }, { profile: 'poc-auto1', title: 'r26-now-b', connect: 'immediate' }, { profile: 'poc-auto1', title: 'r26-later', connect: 'on-activate' } ] }] }))); await new Promise(r => setTimeout(r, 500)); return s.cfg.saved.find(g => g.name === 'R26')?.tabs.map(t => t.connect)" },
+  // 그룹 열기: 저장 당시 활성 탭(첫 탭)만 보인다
+  { eval: "const s=window.__tabkit; const g = s.cfg.saved.find(g => g.name === 'R26'); g.activeIndex = 0; await s.zone.run(() => s.opener.openGroup(g.id)); await new Promise(r => setTimeout(r, 6000)); return s.app.tabs.map(t => (t === s.app.activeTab ? '*' : '') + (t.customTitle || t.title) + '[' + t.constructor.name + ']')" },
+  { assert: `${panes} ${byTitle} const r = ['r26-now-a', 'r26-now-b'].map(n => { const t = find(n); return { n, active: t === s.app.activeTab, open: !!t && panes(t).every(p => p.session?.open) } }); return { ok: r.every(x => !x.active && x.open), detail: r }`, name: '보지 않은 바로 열기 탭이 연결됨' },
+  { assert: `${panes} ${byTitle} const t = find('r26-later'); return { ok: !!t && t.constructor.name === 'StandbyTabComponent' && !panes(t).some(p => p.session), detail: t?.constructor.name }`, name: '활성화할 때 연결 탭은 대기 탭으로 남고 연결하지 않음' },
+  // 처음 볼 때: 미리 받은 출력이 보이고, 실제 화면 크기로 맞춰지고, 입력이 한 번 전달된다
+  { eval: `${byTitle} const s=window.__tabkit; s.app.selectTab(find('r26-now-a')); await new Promise(r => setTimeout(r, 2500)); return 'shown'` },
+  { assert: `${panes} ${byTitle} const p = panes(find('r26-now-a'))[0]; const b = p.frontend.xterm.buffer.active; let text = ''; for (let y = 0; y < b.length; y++) text += (b.getLine(y)?.translateToString(true) ?? '') + '\\n'; const active = panes(s.app.tabs.find(t => (t.customTitle || t.title).includes('r26-first')))[0]; return { ok: text.includes('poc ssh session') && p.size.columns === active.size.columns && p.size.rows > 0, detail: { size: p.size, firstSize: active.size, banner: text.includes('poc ssh session') } }`, name: '미리 연결한 탭을 열면 받은 출력과 실제 크기가 맞음' },
+  { assert: `${panes} ${byTitle} const p = panes(find('r26-now-a'))[0]; const sent = []; const w = p.session.write.bind(p.session); p.session.write = d => { sent.push(d.toString()); return w(d) }; p.frontend.xterm._core.coreService.triggerDataEvent('z', true); await new Promise(r => setTimeout(r, 300)); p.session.write = w; return { ok: sent.join('') === 'z', detail: sent }`, name: '미리 연결한 탭에 입력이 한 번 전달됨' },
+  // 대기 탭은 선택할 때 연결된다 (기존 동작 유지)
+  { eval: `${byTitle} const s=window.__tabkit; s.app.selectTab(find('r26-later')); await new Promise(r => setTimeout(r, 4000)); return 'selected'` },
+  { assert: `${panes} ${byTitle} const t = find('r26-later'); return { ok: !!t && t.constructor.name !== 'StandbyTabComponent' && panes(t).every(p => p.session?.open), detail: t?.constructor.name }`, name: '대기 탭은 선택하면 연결됨' },
+  // 로컬 셸 탭은 항상 실제 탭으로 열리므로 보지 않아도 셸이 시작된다 (설정 화면 안내: "항상 바로 열립니다")
+  { eval: "const s=window.__tabkit; for (const t of [...s.app.tabs]) t.destroy(); const local = (s.config.store.profiles ?? []).find(p => p.type === 'local') ?? { type: 'local', name: 'cmd', options: { command: 'cmd.exe', args: [] } }; const tok = n => ({ type: 'app:split-tab', ratios: [1], orientation: 'h', children: [{ type: 'app:local-tab', profile: JSON.parse(JSON.stringify(local)), tabTitle: n }], tabCustomTitle: n }); s.cfg.saved = [...s.cfg.saved.filter(g => g.name !== 'R26L'), { id: 'r26local000001', name: 'R26L', color: '#46a758', activeIndex: 0, tabs: [ { token: tok('r26-local-1'), connect: 'on-activate' }, { token: tok('r26-local-2'), connect: 'on-activate' } ], createdAt: '', updatedAt: '' }]; await s.config.save(); await s.zone.run(() => s.opener.openGroup('r26local000001')); await new Promise(r => setTimeout(r, 4000)); return s.app.tabs.map(t => (t === s.app.activeTab ? '*' : '') + (t.customTitle || t.title))" },
+  { assert: `${panes} ${byTitle} const t = find('r26-local-2'); return { ok: !!t && t !== s.app.activeTab && panes(t).every(p => !!p.session), detail: t && panes(t).map(p => !!p.session) }`, name: '보지 않은 로컬 셸 탭도 셸이 시작됨' },
+  { eval: "const s=window.__tabkit; for (const t of [...s.app.tabs]) t.destroy(); s.cfg.saved = s.cfg.saved.filter(g => g.name !== 'R26' && g.name !== 'R26L'); await s.config.save(); return 'cleaned'" },
+]

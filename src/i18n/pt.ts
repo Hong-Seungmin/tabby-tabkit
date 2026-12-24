@@ -207,7 +207,7 @@ export const pt: Catalog = {
     's.help.ask': 'A cada inicialização do Tabby, mostra um seletor para escolher a última sessão, um grupo salvo ou iniciar vazio.',
     's.help.none': 'O TabKit não abre nenhuma aba. O Tabby inicia com o comportamento padrão.',
     's.help.onActivate': 'As abas não são conectadas quando o grupo é aberto; elas ficam em espera e se conectam e autenticam quando você clica nelas pela primeira vez. Abrir um grupo com muitos servidores não causa uma enxurrada de conexões e pedidos de senha.',
-    's.help.immediate': 'Conecta esta aba imediatamente quando o grupo é aberto.',
+    's.help.immediate': 'Conecta esta aba imediatamente quando o grupo é aberto. Em servidores que pedem senha, a janela de senha aparece imediatamente, mesmo que você esteja vendo outra aba.',
     's.startupGroups.title': 'Grupos para abrir ao iniciar',
     's.startupGroups.desc': 'Os grupos ativados são abertos de cima para baixo. Arraste ⠿ para mudar a ordem',
     's.dragToReorder': 'Arraste para reordenar',

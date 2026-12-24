@@ -8,6 +8,7 @@
   ws.onmessage = m => { const d = JSON.parse(m.data); if (d.id && pending[d.id]) { pending[d.id](d); delete pending[d.id] } }
   const send = (method, params) => new Promise(r => { const i = ++id; pending[i] = r; ws.send(JSON.stringify({ id: i, method, params })) })
   const ev = async expr => (await send('Runtime.evaluate', { expression: expr, awaitPromise: true, returnByValue: true })).result?.result?.value
+  const failures = []
   for (const a of actions) {
     if (a.click) {
       const q = a.click.js ? `(${a.click.js})` : typeof a.click === 'string'
@@ -97,7 +98,22 @@
         ws.close(); process.exit(1)
       }
       console.log(JSON.stringify(res.result?.result?.value))
+    } else if (a.assert) {
+      // 기대 동작을 기계적으로 판정한다. 코드는 { ok: boolean, detail?: any }를 돌려준다.
+      // 판정 기준은 사용자가 겪는 결과(실제 연결, 실제 입력 등)로 잡는다. 탭 종류·문구 같은 내부 상태만 보지 않는다.
+      const res = await send('Runtime.evaluate', { expression: `(async () => { ${a.assert} })()`, awaitPromise: true, returnByValue: true })
+      const v = res.result?.result?.value
+      const ok = !res.result?.exceptionDetails && v?.ok === true
+      if (ok) {
+        console.log(`PASS: ${a.name}`, JSON.stringify(v.detail ?? ''))
+      } else {
+        failures.push(a.name)
+        console.log(`FAIL: ${a.name}`, JSON.stringify(res.result?.exceptionDetails?.exception?.description ?? v))
+      }
     }
   }
-  ws.close(); process.exit(0)
+  if (failures.length) {
+    console.log(`ASSERTIONS FAILED (${failures.length}): ${failures.join(' / ')}`)
+  }
+  ws.close(); process.exit(failures.length ? 1 : 0)
 })()

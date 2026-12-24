@@ -182,7 +182,7 @@ export const ko: Catalog = {
     's.help.ask': 'Tabby를 켤 때마다 마지막 세션 / 저장된 그룹 / 빈 상태 중에서 고르는 창을 띄웁니다.',
     's.help.none': 'TabKit은 아무 탭도 열지 않습니다. Tabby 기본 동작대로 시작합니다.',
     's.help.onActivate': '그룹을 열 때는 연결하지 않고 대기 탭으로 둡니다. 그 탭을 처음 클릭해 볼 때 연결·인증합니다. 서버가 많은 그룹을 열 때 접속과 비밀번호 창이 한꺼번에 몰리지 않습니다.',
-    's.help.immediate': '그룹을 열 때 이 탭도 바로 연결합니다.',
+    's.help.immediate': '그룹을 열 때 이 탭도 바로 연결합니다. 비밀번호를 묻는 서버는 다른 탭을 보고 있어도 그 창이 바로 뜹니다.',
     's.startupGroups.title': '시작할 때 열 그룹',
     's.startupGroups.desc': '켜진 그룹을 위에서부터 차례로 엽니다. ⠿를 잡고 끌어서 순서를 바꿉니다',
     's.dragToReorder': '끌어서 순서 바꾸기',
