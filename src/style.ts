@@ -128,6 +128,56 @@ app-root .tabs > tab-header.tk-done::before {
         background: currentColor;
     }
 }
+/* Tabby 창 안의 완료 알림 팝업 */
+#tabkit-popups {
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    z-index: 2000;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    pointer-events: none;
+}
+#tabkit-popups .tk-popup {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    width: 300px;
+    box-sizing: border-box;
+    padding: 10px 12px;
+    border-radius: 6px;
+    border-left: 3px solid #3fb950;
+    background: rgba(30, 30, 36, .97);
+    color: #ddd;
+    font-size: 13px;
+    line-height: 1.4;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, .45);
+    pointer-events: auto;
+    cursor: pointer;
+    user-select: none;
+}
+#tabkit-popups .tk-popup-mark {
+    color: #3fb950;
+    font-weight: bold;
+}
+#tabkit-popups .tk-popup-text {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+#tabkit-popups .tk-popup-title {
+    font-weight: bold;
+}
+#tabkit-popups .tk-popup-close {
+    padding: 0 4px;
+    font-size: 16px;
+    line-height: 1.1;
+    opacity: .6;
+}
+#tabkit-popups .tk-popup-close:hover {
+    opacity: 1;
+}
 /* 그룹 이동 미리보기 */
 app-root .tabs > tab-header.tk-shift {
     transition: transform 150ms ease;

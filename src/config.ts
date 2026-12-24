@@ -17,7 +17,9 @@ export class TabKitConfigProvider extends ConfigProvider {
                 showDone: true,
                 notify: false,
                 notifyMinSeconds: 10,
+                notifyMethod: 'system',
                 notifySound: true,
+                notifyVolume: 50,
             },
             autoGroup: {
                 enabled: true,

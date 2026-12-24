@@ -24,6 +24,7 @@ import { WorkspaceService } from './workspace.service'
 import { ConnectionWatchService } from './connectionWatch.service'
 import { ToolbarNameService } from './toolbarName.service'
 import { ServerInfoService } from './serverInfo.service'
+import { FinishNotifierService } from './finishNotifier.service'
 import { RunningWatchService } from './runningWatch.service'
 
 /** 플러그인 시작점. 각 서비스를 켜고, 테스트 도구용 핸들을 window.__tabkit에 둔다 */
@@ -57,6 +58,7 @@ export class TabKitService {
         public serverInfo: ServerInfoService,
         public connections: ConnectionWatchService,
         public running: RunningWatchService,
+        public notifier: FinishNotifierService,
         public autoGroup: AutoGroupService,
         public workspaces: WorkspaceService,
         public i18n: I18nService,
