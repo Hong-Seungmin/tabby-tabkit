@@ -1,11 +1,10 @@
 import { Injectable, NgZone } from '@angular/core'
 import { Subject, Subscription } from 'rxjs'
-import { AppService, BaseTabComponent, ConfigService, HostWindowService } from 'tabby-core'
-import { t } from '../i18n'
+import { AppService, BaseTabComponent, ConfigService } from 'tabby-core'
 import { RunStateConfig } from '../models'
 import { ConnectionWatchService } from './connectionWatch.service'
+import { FinishNotifierService } from './finishNotifier.service'
 import { TabKitLogService } from './log.service'
-import { duration } from './serverInfo.service'
 
 const TICK_MS = 500
 /** 이보다 짧게 끝난 명령은 표시하지 않는다 (빈 Enter, ls 등에 깜빡이지 않도록) */
@@ -68,7 +67,7 @@ export class RunningWatchService {
         private app: AppService,
         private config: ConfigService,
         private connections: ConnectionWatchService,
-        private hostWindow: HostWindowService,
+        private notifier: FinishNotifierService,
         private logger: TabKitLogService,
         private zone: NgZone,
     ) { }
@@ -338,22 +337,9 @@ export class RunningWatchService {
         }
         const watching = active && document.hasFocus()
         if (this.cfg.notify && !watching && took >= Math.max(1, Number(this.cfg.notifyMinSeconds) || 1) * 1000) {
-            this.notify(tab, took)
+            this.notifier.commandFinished(tab, took)
         }
         this.logger.log('command-finished', { tab: tab.customTitle || tab.title, seconds: Math.round(took / 1000), active })
-    }
-
-    private notify (tab: BaseTabComponent, took: number): void {
-        const n = new Notification(t('run.notifyTitle'), {
-            body: t('run.notifyBody', { tab: tab.customTitle || tab.title, d: duration(Math.round(took / 1000) * 1000) }),
-            silent: !this.cfg.notifySound,
-        })
-        n.addEventListener('click', () => this.zone.run(() => {
-            if (this.app.tabs.includes(tab)) {
-                this.hostWindow.bringToFront()
-                this.app.selectTab(tab)
-            }
-        }))
     }
 
     /** 보이는 상태가 실제로 바뀐 때만 알린다 */

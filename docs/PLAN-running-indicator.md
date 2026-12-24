@@ -73,7 +73,14 @@ pane마다 시작·끝 사건으로 상태를 바꾼다.
 - 완료 표시는 그 탭을 열면 사라진다. 접힌 그룹은 이름표에 보인다. 툴팁에 시작·완료 시각.
 - Windows에서 애니메이션을 끄면 움직이지 않는 점.
 - 알림: 보고 있지 않은 탭이거나 Tabby가 뒤에 있을 때만. 누르면 그 탭으로 이동.
-- `tabkit.runState`: `showRunning`(켬), `showDone`(켬), `notify`(끔), `notifyMinSeconds`(10), `notifySound`(켬).
+- `tabkit.runState`: `showRunning`(켬), `showDone`(켬), `notify`(끔), `notifyMinSeconds`(10), `notifyMethod`(`system`), `notifySound`(켬), `notifyVolume`(50).
+
+### 알림 방식 (0.9.0, 사용자 결정 2026-12-24)
+
+- 시스템 알림과 Tabby 팝업 중 하나만 쓴다. 소리가 겹치지 않도록 시스템 알림일 때 TabKit은 소리를 내지 않고 `silent`도 지정하지 않는다.
+- `notifySound`와 `notifyVolume`은 Tabby 팝업에만 쓴다.
+- 알림은 포커스를 옮기거나 창을 앞으로 가져오지 않는다. 팝업에는 포커스를 받는 요소를 쓰지 않는다.
+- 팝업은 Tabby를 보고 있는 동안만 시간을 세어 8초 뒤 사라진다. 판정: 회귀 28.
 
 ## 5. 한계 (도움말·README에도 적었다)
 

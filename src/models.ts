@@ -113,11 +113,16 @@ export interface RunStateConfig {
     showRunning: boolean
     /** 끝나면 탭을 볼 때까지 완료 표시 */
     showDone: boolean
-    /** 끝나면 Windows 등 OS 알림 */
+    /** 끝나면 알림 */
     notify: boolean
     /** 이 시간(초) 이상 걸린 명령만 알림 */
     notifyMinSeconds: number
+    /** system: OS 알림(소리도 OS 설정), tabby: Tabby 창 안의 팝업 */
+    notifyMethod: 'system' | 'tabby'
+    /** Tabby 팝업일 때만: 소리 내기 */
     notifySound: boolean
+    /** Tabby 팝업일 때만: 소리 크기 0~100 */
+    notifyVolume: number
 }
 
 export interface TabKitConfig {

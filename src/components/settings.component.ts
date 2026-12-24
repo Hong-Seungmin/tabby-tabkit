@@ -8,6 +8,7 @@ import { GroupTransferService } from '../services/groupTransfer.service'
 import { SessionHistoryEntry, SessionRestoreService } from '../services/sessionRestore.service'
 import { AUTO_GROUP_FIELDS, AutoGroupService, compile } from '../services/autoGroup.service'
 import { WorkspaceService } from '../services/workspace.service'
+import { FinishNotifierService } from '../services/finishNotifier.service'
 import { serverInfoExamples } from '../services/serverInfo.service'
 import { ServerInfoConfig } from '../models'
 import { COPY_PRESETS, TOOLBAR_PRESETS, TOOLBAR_VARIABLES, ToolbarNameService } from '../services/toolbarName.service'
@@ -107,10 +108,33 @@ import { formatTime } from '../services/sessionRestore.service'
             </div>
             <div class="form-line">
                 <div class="header">
-                    <div class="title">{{ t('s.run.sound') }}</div>
+                    <div class="title">{{ t('s.run.method') }}</div>
+                    <div class="description">{{ cfg.runState.notifyMethod === 'tabby' ? t('s.run.tabbyDesc') : t('s.run.systemDesc') }}</div>
                 </div>
-                <toggle [(ngModel)]="cfg.runState.notifySound" (ngModelChange)="save()"></toggle>
+                <select class="form-control" [(ngModel)]="cfg.runState.notifyMethod" (ngModelChange)="save()">
+                    <option value="system">{{ t('s.run.system') }}</option>
+                    <option value="tabby">{{ t('s.run.tabby') }}</option>
+                </select>
             </div>
+            <ng-container *ngIf="cfg.runState.notifyMethod === 'tabby'">
+                <div class="form-line">
+                    <div class="header">
+                        <div class="title">{{ t('s.run.sound') }}</div>
+                    </div>
+                    <toggle [(ngModel)]="cfg.runState.notifySound" (ngModelChange)="save()"></toggle>
+                </div>
+                <div class="form-line" *ngIf="cfg.runState.notifySound">
+                    <div class="header">
+                        <div class="title">{{ t('s.run.volume') }}</div>
+                        <div class="description">{{ t('s.run.volumeDesc') }}</div>
+                    </div>
+                    <div class="d-flex align-items-center tk-volume">
+                        <input type="range" min="0" max="100" step="5" [(ngModel)]="cfg.runState.notifyVolume" (change)="save(); notifier.previewSound()">
+                        <span>{{ cfg.runState.notifyVolume }}%</span>
+                    </div>
+                </div>
+            </ng-container>
+            <button class="btn btn-secondary btn-sm mt-2" (click)="notifier.test()">{{ t('s.run.test') }}</button>
         </ng-container>
 
         <h5 class="mt-4">{{ t('common.workspaces') }}</h5>
@@ -362,6 +386,9 @@ import { formatTime } from '../services/sessionRestore.service'
         .tk-match { min-width: 70px }
         .tk-profile { width: 260px }
         .tk-num { width: 80px }
+        .tk-volume { gap: 8px }
+        .tk-volume input { width: 160px }
+        .tk-volume span { width: 42px; text-align: right }
         .tk-label-in { width: 100px }
         .tk-info-profile { width: 170px }
         .tk-tab-title { flex: 1 1 200px }
@@ -455,6 +482,7 @@ export class TabKitSettingsComponent {
         private toolbarName: ToolbarNameService,
         private autoGroup: AutoGroupService,
         public workspaces: WorkspaceService,
+        public notifier: FinishNotifierService,
     ) {
         this.history = this.sessionRestore.listHistory()
     }
