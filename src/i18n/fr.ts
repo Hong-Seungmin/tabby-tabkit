@@ -207,7 +207,7 @@ export const fr: Catalog = {
     's.help.ask': 'À chaque lancement de Tabby, affiche un sélecteur pour choisir la dernière session, un groupe enregistré ou un démarrage sans onglet.',
     's.help.none': 'TabKit n’ouvre aucun onglet. Tabby démarre avec son comportement par défaut.',
     's.help.onActivate': 'Les onglets ne sont pas connectés à l’ouverture du groupe : ils restent en attente, puis se connectent et s’authentifient au premier clic. L’ouverture d’un groupe contenant de nombreux serveurs ne provoque pas d’afflux de connexions ni de demandes de mot de passe.',
-    's.help.immediate': 'Connecte cet onglet immédiatement à l’ouverture du groupe.',
+    's.help.immediate': 'Connecte cet onglet immédiatement à l’ouverture du groupe. Pour les serveurs qui demandent un mot de passe, la demande s’affiche aussitôt, même si vous regardez un autre onglet.',
     's.startupGroups.title': 'Groupes à ouvrir au démarrage',
     's.startupGroups.desc': 'Les groupes activés s’ouvrent de haut en bas. Faites glisser ⠿ pour changer l’ordre',
     's.dragToReorder': 'Faire glisser pour réorganiser',

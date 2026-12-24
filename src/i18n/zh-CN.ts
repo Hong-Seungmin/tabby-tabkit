@@ -196,7 +196,7 @@ export const zhCN: Catalog = {
     's.help.ask': '每次 Tabby 启动时，显示选择界面，可选择上次会话、已保存的组或空白启动。',
     's.help.none': 'TabKit 不打开任何标签页，Tabby 按默认行为启动。',
     's.help.onActivate': '打开组时不会连接标签页；它们作为待命标签页等待，首次单击时才连接并进行身份验证。打开包含大量服务器的组时，不会同时涌现大量连接和密码提示。',
-    's.help.immediate': '打开组时立即连接此标签页。',
+    's.help.immediate': '打开组时立即连接此标签页。 需要输入密码的服务器会立即弹出密码窗口，即使你正在查看其他标签页。',
     's.startupGroups.title': '启动时打开的组',
     's.startupGroups.desc': '已启用的组按从上到下的顺序打开。拖动 ⠿ 可更改顺序',
     's.dragToReorder': '拖动以重新排序',

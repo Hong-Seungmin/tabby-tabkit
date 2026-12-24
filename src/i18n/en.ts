@@ -209,7 +209,7 @@ export const en = {
     's.help.ask': 'Each time Tabby starts, shows a picker to choose the last session, a saved group, or an empty start.',
     's.help.none': 'TabKit opens no tabs. Tabby starts with its default behavior.',
     's.help.onActivate': 'Tabs are not connected when the group opens; they wait as standby tabs and connect and authenticate when you first click them. Opening a group with many servers will not flood you with connections and password prompts.',
-    's.help.immediate': 'Connects this tab right away when the group opens.',
+    's.help.immediate': 'Connects this tab right away when the group opens. Servers that ask for a password show that prompt right away, even if you are looking at another tab.',
     's.startupGroups.title': 'Groups to open on startup',
     's.startupGroups.desc': 'Enabled groups open from top to bottom. Drag ⠿ to change the order',
     's.dragToReorder': 'Drag to reorder',

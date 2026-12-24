@@ -207,7 +207,7 @@ export const es: Catalog = {
     's.help.ask': 'Cada vez que se inicia Tabby, muestra un selector para elegir la última sesión, un grupo guardado o un inicio sin pestañas.',
     's.help.none': 'TabKit no abre ninguna pestaña. Tabby se inicia con su comportamiento predeterminado.',
     's.help.onActivate': 'Las pestañas no se conectan al abrir el grupo: quedan en espera y se conectan y autentican al hacer clic en ellas por primera vez. Abrir un grupo con muchos servidores no provoca una avalancha de conexiones ni de solicitudes de contraseña.',
-    's.help.immediate': 'Conecta esta pestaña de inmediato al abrir el grupo.',
+    's.help.immediate': 'Conecta esta pestaña de inmediato al abrir el grupo. En los servidores que piden contraseña, la ventana para introducirla aparece de inmediato, aunque estés viendo otra pestaña.',
     's.startupGroups.title': 'Grupos que se abren al iniciar',
     's.startupGroups.desc': 'Los grupos activados se abren de arriba abajo. Arrastre ⠿ para cambiar el orden',
     's.dragToReorder': 'Arrastrar para reordenar',

@@ -196,7 +196,7 @@ export const zhTW: Catalog = {
     's.help.ask': '每次 Tabby 啟動時顯示選擇畫面，可選擇上次的工作階段、已儲存的群組或從空白開始。',
     's.help.none': 'TabKit 不會開啟任何分頁，Tabby 以預設行為啟動。',
     's.help.onActivate': '開啟群組時分頁不會立即連線，而是以待命分頁等候，等您第一次點選時才連線並驗證。開啟含有大量伺服器的群組時，就不會同時湧現大量連線與密碼提示。',
-    's.help.immediate': '開啟群組時立即連線此分頁。',
+    's.help.immediate': '開啟群組時立即連線此分頁。 需要輸入密碼的伺服器會立即跳出密碼視窗，即使你正在檢視其他分頁。',
     's.startupGroups.title': '啟動時要開啟的群組',
     's.startupGroups.desc': '已啟用的群組會由上而下開啟。拖曳 ⠿ 可變更順序',
     's.dragToReorder': '拖曳以重新排序',

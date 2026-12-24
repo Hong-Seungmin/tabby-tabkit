@@ -14,6 +14,14 @@ import { TabKitLogService } from './log.service'
 import { TabOrderService } from './tabOrder.service'
 import { t } from '../i18n'
 
+/** 실제 탭의 터미널 객체가 생기기를 기다리는 최대 시간 */
+const START_WAIT_MS = 10000
+
+/** Tabby 터미널 탭(BaseTerminalTabComponent)인지: 화면 준비 신호로 세션을 시작하는 탭 */
+function isTerminal (pane: any): boolean {
+    return !!pane && typeof pane.onFrontendReady === 'function' && typeof pane.frontendReady?.next === 'function'
+}
+
 export interface OpenItem {
     token: any
     connect: ConnectMode
@@ -90,6 +98,12 @@ export class GroupOpenerService {
             }
         })
         this.runtime.normalize()
+        // 실제 탭으로 연 탭('바로 열기', 로컬 셸)은 보이지 않아도 지금 연결·시작한다
+        for (const tab of opened) {
+            if (!this.isPlaceholder(tab)) {
+                void this.startNow(tab)
+            }
+        }
         return opened
     }
 
@@ -201,6 +215,37 @@ export class GroupOpenerService {
         if (params) {
             await this.contributors.apply(tab, token)
         }
+    }
+
+    /**
+     * 탭을 보이기 전에 연결·셸 시작을 시킨다.
+     * Tabby 터미널은 화면이 처음 붙고 크기가 정해질 때(frontendReady) 세션을 시작하므로, 보지 않은 탭은 연결하지 않는다.
+     * 그 신호를 먼저 보내 Tabby의 연결 경로를 그대로 탄다. 그동안의 출력은 Tabby가 모아 두었다가 탭이 처음 보일 때 화면에 낸다.
+     * 터미널 크기는 지금 보이는 터미널의 크기를 빌려 쓰고, 탭이 보이면 Tabby가 실제 크기로 맞춘다.
+     */
+    private async startNow (tab: BaseTabComponent): Promise<void> {
+        const deadline = Date.now() + START_WAIT_MS
+        const panesOf = (): any[] => typeof (tab as any).getAllTabs === 'function' ? (tab as any).getAllTabs() : [tab]
+        // 분할 탭은 안쪽 pane을 비동기로 만들고, pane의 터미널 객체는 Angular가 붙인 뒤 생긴다
+        while (Date.now() < deadline && this.app.tabs.includes(tab) && !(panesOf().length && panesOf().every(p => !isTerminal(p) || p.frontend))) {
+            await new Promise(r => setTimeout(r, 100))
+        }
+        for (const pane of panesOf()) {
+            if (!isTerminal(pane) || !pane.frontend || pane.frontendIsReady || pane.frontendReady.isStopped) {
+                continue
+            }
+            pane.size ??= this.visibleTerminalSize()
+            this.logger.log('start-now', pane.profile?.name ?? pane.title)
+            pane.frontendReady.next()
+            pane.frontendReady.complete()
+        }
+    }
+
+    private visibleTerminalSize (): { columns: number, rows: number } {
+        const active: any = this.app.activeTab
+        const panes: any[] = active && typeof active.getAllTabs === 'function' ? active.getAllTabs() : [active]
+        const size = panes.find(p => p?.size?.columns && p?.size?.rows)?.size
+        return size ? { columns: size.columns, rows: size.rows } : { columns: 80, rows: 24 }
     }
 
     private isPlaceholder (tab: BaseTabComponent): boolean {
