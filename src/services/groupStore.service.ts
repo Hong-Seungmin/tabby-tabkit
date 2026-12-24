@@ -116,6 +116,64 @@ export class GroupStoreService {
         return true
     }
 
+    /**
+     * 열린 그룹의 탭 하나에 정한 값을 연결된 저장된 그룹에 바로 적는다. 탭 순서·이름 등 다른 상태는 건드리지 않는다.
+     * 같은 탭을 이름으로 찾는다. 이름을 바꾼 탭은 짝이 없는 저장 탭 중 같은 프로필이 하나뿐일 때만 그것으로 본다.
+     * 확실하지 않으면 적지 않는다 (다른 탭의 값을 바꾸지 않도록. 다음에 그룹을 저장할 때 함께 저장된다).
+     */
+    async patchTabToken (tab: BaseTabComponent, key: string, value: unknown): Promise<boolean> {
+        const group = this.runtime.groupOf(tab)
+        if (!group?.savedGroupId || !this.find(group.savedGroupId)) {
+            return false
+        }
+        const members = this.runtime.groupMembers(group.instanceId)
+        const tokens = await Promise.all(members.map(m => this.snapshot.captureTab(m)))
+        // 기다리는 동안 다른 변경이 저장됐을 수 있으므로 지금 값을 다시 읽어 고친다
+        const saved = this.find(group.savedGroupId)
+        const index = members.indexOf(tab)
+        if (!saved || index < 0 || !tokens[index]) {
+            return false
+        }
+        const keyOf = (token: any) => `${this.snapshot.tokenKey(token)}|${this.snapshot.profileKey(token)}`
+        const free = new Set(saved.tabs.map((_, i) => i))
+        const match = tokens.map(token => {
+            const k = keyOf(token)
+            const i = saved.tabs.findIndex((x, n) => free.has(n) && keyOf(x.token) === k)
+            free.delete(i)
+            return i
+        })
+        let at = match[index]
+        // 이름과 프로필이 모두 같은 탭이 여럿인데 수가 다르면 어느 것인지 알 수 없다
+        const twins = (list: any[]) => list.filter(token => keyOf(token) === keyOf(tokens[index])).length
+        if (at >= 0 && twins(tokens) !== twins(saved.tabs.map(x => x.token))) {
+            at = -2
+        }
+        if (at === -1) {
+            const same = (token: any) => this.snapshot.profileKey(token) === this.snapshot.profileKey(tokens[index])
+            const left = [...free].filter(i => same(saved.tabs[i].token))
+            const unmatched = tokens.filter((token, i) => match[i] < 0 && same(token))
+            at = left.length === 1 && unmatched.length === 1 ? left[0] : -1
+        }
+        if (at < 0) {
+            this.logger.log('tab-patch-skipped', { key, group: saved.name })
+            return false
+        }
+        const tabs = saved.tabs.map((x, i) => {
+            if (i !== at) {
+                return x
+            }
+            const token = { ...x.token }
+            if (value === undefined) {
+                delete token[key]
+            } else {
+                token[key] = value
+            }
+            return { ...x, token }
+        })
+        await this.update(saved.id, { tabs })
+        return true
+    }
+
     /** 순서 변경·복제 등 목록 전체를 바꿀 때 */
     async replaceAll (list: SavedGroup[]): Promise<void> {
         this.cfg.saved = list

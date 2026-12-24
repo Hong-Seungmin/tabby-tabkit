@@ -5,6 +5,7 @@ import { GroupActionsService } from '../services/groupActions.service'
 import { GroupOpenerService } from '../services/groupOpener.service'
 import { GroupRuntimeService } from '../services/groupRuntime.service'
 import { GroupStoreService } from '../services/groupStore.service'
+import { TabNotifyService } from '../services/tabNotify.service'
 import { GROUP_COLOR_KEYS, GROUP_COLORS } from '../util'
 import { t } from '../i18n'
 
@@ -28,6 +29,7 @@ export class TabKitContextMenuProvider extends TabContextMenuItemProvider {
         private actions: GroupActionsService,
         private opener: GroupOpenerService,
         private connections: ConnectionWatchService,
+        private tabNotify: TabNotifyService,
     ) {
         super()
     }
@@ -73,6 +75,15 @@ export class TabKitContextMenuProvider extends TabContextMenuItemProvider {
                 }),
             },
         ]
+        items.push(
+            { type: 'separator' },
+            {
+                label: t('ctx.notify'),
+                type: 'checkbox',
+                checked: this.tabNotify.isOn(tab),
+                click: () => this.tabNotify.set(tab, !this.tabNotify.isOn(tab)),
+            },
+        )
         if (group) {
             const linked = !!(group.savedGroupId && this.store.find(group.savedGroupId))
             // 2) 그룹 다루기

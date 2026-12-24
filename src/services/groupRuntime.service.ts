@@ -184,9 +184,10 @@ export class GroupRuntimeService {
         this.changed$.next()
     }
 
-    async closeGroup (instanceId: string): Promise<void> {
+    /** confirmed: 이미 닫기를 확인한 탭 (다시 묻지 않는다) */
+    async closeGroup (instanceId: string, confirmed: BaseTabComponent[] = []): Promise<void> {
         for (const tab of this.groupMembers(instanceId)) {
-            await this.app.closeTab(tab, true)
+            await this.app.closeTab(tab, !confirmed.includes(tab))
         }
         this.groups.delete(instanceId)
         this.changed$.next()

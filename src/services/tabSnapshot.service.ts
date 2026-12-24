@@ -48,6 +48,11 @@ export class TabSnapshotService {
         return result
     }
 
+    /** 이름을 뺀 탭 구성 (안쪽 pane의 종류와 프로필) */
+    profileKey (token: any): string {
+        return `${token?.type}|${token?.profile?.id ?? token?.profile?.name ?? ''}[${(token?.children ?? []).map((c: any) => this.profileKey(c)).join(',')}]`
+    }
+
     /** 저장된 그룹을 갱신할 때 같은 탭을 찾기 위한 키 */
     tokenKey (token: any): string {
         return `${token?.type}|${token?.profile?.id ?? ''}|${token?.tabCustomTitle ?? token?.tabTitle ?? ''}`

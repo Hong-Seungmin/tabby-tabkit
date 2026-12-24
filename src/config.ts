@@ -12,14 +12,20 @@ export class TabKitConfigProvider extends ConfigProvider {
             connectOnActivate: true,
             dragGroupByHead: true,
             workspaces: [],
+            notifications: {
+                method: 'system',
+                sound: true,
+                volume: 50,
+            },
             runState: {
                 showRunning: true,
+                showWaiting: true,
                 showDone: true,
+                showElapsed: true,
                 notify: false,
+                notifyWaiting: true,
                 notifyMinSeconds: 10,
-                notifyMethod: 'system',
-                notifySound: true,
-                notifyVolume: 50,
+                confirmClose: true,
             },
             autoGroup: {
                 enabled: true,
