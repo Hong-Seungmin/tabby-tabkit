@@ -169,10 +169,6 @@ export const es: Catalog = {
     'field.title': 'Nombre de la pestaña',
 
     // ---------------------------------------------------------------- server info
-    'info.ex.load': 'Carga',
-    'info.ex.memory': 'Memoria',
-    'info.ex.disk': 'Disco',
-    'info.ex.uptime': 'Tiempo activo',
     'info.noResponseMsg': 'El servidor no responde',
     'info.execUnsupported': 'Esta conexión SSH no permite ejecutar comandos',
     'info.disconnectedChip': 'Desconectado · hace {ago}',

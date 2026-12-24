@@ -171,10 +171,6 @@ export const en = {
     'field.title': 'Tab name',
 
     // ---------------------------------------------------------------- server info
-    'info.ex.load': 'Load',
-    'info.ex.memory': 'Memory',
-    'info.ex.disk': 'Disk',
-    'info.ex.uptime': 'Uptime',
     'info.noResponseMsg': 'The server is not responding',
     'info.execUnsupported': 'This SSH connection does not support running commands',
     'info.disconnectedChip': 'Disconnected · {ago} ago',

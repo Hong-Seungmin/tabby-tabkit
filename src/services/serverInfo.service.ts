@@ -18,13 +18,13 @@ const RETRY_MS = 15_000
 /** 응답 멈춤 판정에 더하는 여유 */
 const STALL_GRACE_MS = 15_000
 
-/** 예시 항목 (리눅스 기준). 이름은 넣는 시점의 언어로 정해진다 */
+/** 예시 항목 (리눅스 기준). 이름은 저장되는 값이라 화면 언어와 상관없이 영문이다 */
 export function serverInfoExamples (): ServerInfoItem[] {
     return [
-        { enabled: true, label: t('info.ex.load'), command: "cut -d' ' -f1-3 /proc/loadavg", profileId: '' },
-        { enabled: true, label: t('info.ex.memory'), command: "free -m | awk '/^Mem:/{printf \"%d/%dM\", $3, $2}'", profileId: '' },
-        { enabled: true, label: t('info.ex.disk'), command: "df -h / | awk 'NR==2{print $5}'", profileId: '' },
-        { enabled: true, label: t('info.ex.uptime'), command: 'uptime -p', profileId: '' },
+        { enabled: true, label: 'Load', command: "cut -d' ' -f1-3 /proc/loadavg", profileId: '' },
+        { enabled: true, label: 'Memory', command: "free -m | awk '/^Mem:/{printf \"%d/%dM\", $3, $2}'", profileId: '' },
+        { enabled: true, label: 'Disk', command: "df -h / | awk 'NR==2{print $5}'", profileId: '' },
+        { enabled: true, label: 'Uptime', command: 'uptime -p', profileId: '' },
     ]
 }
 

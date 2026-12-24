@@ -89,6 +89,8 @@ export interface ServerInfoConfig {
     /** 연결 유지 시간 표시 */
     showUptime: boolean
     items: ServerInfoItem[]
+    /** 예시 이름을 영문으로 바꾸는 작업(0.10.1)을 마쳤다 */
+    englishLabels: boolean
 }
 
 /** 자동 그룹 배정 규칙이 볼 값 */

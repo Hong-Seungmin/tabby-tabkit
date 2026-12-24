@@ -145,10 +145,6 @@ export const ko: Catalog = {
     'field.profileGroup': '프로필 그룹',
     'field.title': '탭 이름',
 
-    'info.ex.load': '부하',
-    'info.ex.memory': '메모리',
-    'info.ex.disk': '디스크',
-    'info.ex.uptime': '가동',
     'info.noResponseMsg': '서버 응답 없음',
     'info.execUnsupported': '이 SSH 연결은 명령 실행을 지원하지 않습니다',
     'info.disconnectedChip': '연결 끊김 · {ago} 전',
