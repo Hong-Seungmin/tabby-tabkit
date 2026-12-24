@@ -63,6 +63,7 @@ export class TabBarDecorator {
         this.installed = true
         this.connections.changed$.subscribe(() => this.queue())
         this.running.changed$.subscribe(() => this.queue())
+        this.running.tick$.subscribe(() => this.updateElapsed())
         const style = document.createElement('style')
         style.id = 'tabkit-style'
         style.textContent = GROUP_STYLE
@@ -169,7 +170,9 @@ export class TabBarDecorator {
             setClass(el, 'tg-collapsed-head', !!group?.collapsed && isStart)
             const run = this.running.stateOf(tab)
             setClass(el, 'tk-running', run?.state === 'running')
+            setClass(el, 'tk-waiting', run?.state === 'waiting')
             setClass(el, 'tk-done', run?.state === 'done')
+            this.setElapsed(el, run)
             const name = tab.customTitle || tab.title
             setTitle(el, group || run ? [group ? `[${group.name}] ${name}` : name, run ? runTip(run) : ''].filter(x => x).join('\n') : null)
             if (group) {
@@ -204,6 +207,40 @@ export class TabBarDecorator {
         this.repositionUntil = performance.now() + REPOSITION_MS
         this.reposition()
         this.startRepositionLoop()
+    }
+
+    /** 걸린 시간만 갱신한다. data 속성은 탭바 감시(class, style) 대상이 아니라 다시 그리기를 부르지 않는다 */
+    private updateElapsed (): void {
+        const headers = this.headers()
+        if (!headers || this.frozen) {
+            return
+        }
+        let changed = false
+        headers.forEach((el, i) => {
+            changed = this.setElapsed(el, this.running.stateOf(this.app.tabs[i])) || changed
+        })
+        if (changed) {
+            // 탭 너비가 이름 길이를 따르는 설정이면 이름표 자리도 움직인다
+            this.reposition()
+        }
+    }
+
+    private setElapsed (el: HTMLElement, run: TabRunInfo | null): boolean {
+        const text = run && this.running.cfg.showElapsed ? `(${shortDuration(run.took ?? Date.now() - run.at)})` : ''
+        const before = el.dataset.tkElapsed ?? ''
+        if (text) {
+            // 붙여 본 뒤 이름이 충분히 남는지 잰다. 화면에 그려지기 전이라 깜빡이지 않는다
+            if (before !== text) {
+                el.dataset.tkElapsed = text
+            }
+            if (hasRoomForName(el)) {
+                return before !== text
+            }
+        }
+        if (el.dataset.tkElapsed !== undefined) {
+            delete el.dataset.tkElapsed
+        }
+        return before !== ''
     }
 
     private startRepositionLoop (): void {
@@ -295,9 +332,9 @@ export class TabBarDecorator {
         const arrow = group.collapsed ? '▸' : '▾'
         const text = group.collapsed ? `${group.name} (${count})` : group.name
         const dead = this.connections.countFor(group.instanceId)
-        // 접힌 그룹은 탭이 안 보이므로 이름표가 대신 알린다. 하나라도 실행 중이면 실행 중이 먼저다
+        // 접힌 그룹은 탭이 안 보이므로 이름표가 대신 알린다. 입력 대기 > 실행 중 > 완료 순으로 하나만 보인다
         const states = group.collapsed ? this.runtime.groupMembers(group.instanceId).map(m => this.running.stateOf(m)?.state) : []
-        const run = states.includes('running') ? 'running' : states.includes('done') ? 'done' : ''
+        const run = states.includes('waiting') ? 'waiting' : states.includes('running') ? 'running' : states.includes('done') ? 'done' : ''
         const key = `${arrow}${text}|${dead}|${run}`
         if (label.dataset.text !== key) {
             label.dataset.text = key
@@ -323,7 +360,7 @@ export class TabBarDecorator {
         setClass(label, 'tk-collapsed', !!group.collapsed)
         const deadTip = dead ? ` (${t('label.deadTip', { count: dead })})` : ''
         const tip = t('label.tip', { name: group.name, dead: deadTip, action: group.collapsed ? t('label.expand') : t('label.collapse') })
-        const full = run ? `${tip}\n${run === 'running' ? t('run.groupRunning') : t('run.groupDone')}` : tip
+        const full = run ? `${tip}\n${t(run === 'waiting' ? 'run.groupWaiting' : run === 'running' ? 'run.groupRunning' : 'run.groupDone')}` : tip
         if (label.title !== full) {
             label.title = full
         }
@@ -350,7 +387,37 @@ function place (el: HTMLElement, left: number, top: number, width: number | null
 
 function runTip (run: TabRunInfo): string {
     const time = new Date(run.at).toLocaleTimeString(intlLocale(), { hour: '2-digit', minute: '2-digit' })
+    if (run.state === 'waiting') {
+        return t('run.waitingTip', { time })
+    }
     return run.state === 'running' ? t('run.runningTip', { time }) : t('run.doneTip', { time, d: duration(run.took ?? 0) })
+}
+
+/** 이름이 이만큼은 보여야 시간을 붙인다 */
+const MIN_NAME_PX = 60
+
+/** 좁은 탭에서 시간 때문에 어느 탭인지 알 수 없게 되지 않도록 한다 */
+function hasRoomForName (el: HTMLElement): boolean {
+    const name = el.querySelector('.name')
+    if (!name) {
+        return false
+    }
+    const range = document.createRange()
+    range.selectNodeContents(name)
+    return name.getBoundingClientRect().width + 1 >= Math.min(range.getBoundingClientRect().width, MIN_NAME_PX)
+}
+
+/** 언어와 상관없이 짧게: 45s, 3m, 1h5m */
+function shortDuration (ms: number): string {
+    const s = Math.max(0, Math.floor(ms / 1000))
+    if (s < 60) {
+        return `${s}s`
+    }
+    const m = Math.floor(s / 60)
+    if (m < 60) {
+        return `${m}m`
+    }
+    return m % 60 ? `${Math.floor(m / 60)}h${m % 60}m` : `${m / 60}h`
 }
 
 /** TabKit이 단 툴팁만 바꾸고 지운다 */

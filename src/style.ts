@@ -107,8 +107,43 @@ app-root .tabs > tab-header.tk-done::before {
     font-weight: bold;
     color: #3fb950;
 }
+app-root .tabs > tab-header.tk-waiting::before {
+    content: '?';
+    flex: none;
+    align-self: center;
+    width: 10px;
+    margin-right: 6px;
+    text-align: center;
+    font-weight: bold;
+    color: #f0b429;
+}
+/* 걸린 시간: 이름 바로 뒤. 이름이 길면 이름만 줄고 시간은 남는다. 좁은 탭에서는 장식기가 값을 뺀다 */
+app-root .tabs > tab-header[data-tk-elapsed]::after {
+    content: attr(data-tk-elapsed);
+    flex: none;
+    align-self: center;
+    margin-top: 1px;
+    opacity: .75;
+    font-variant-numeric: tabular-nums;
+}
+app-root .tabs > tab-header[data-tk-elapsed] .name {
+    flex: 0 1 auto;
+}
+/* Tabby는 이름 영역을 잡아야 탭을 끌 수 있다. 줄어든 이름 대신 탭 전체를 이름의 영역으로 덮어 끌 곳을 남긴다 */
+app-root .tabs > tab-header[data-tk-elapsed] .name::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+}
 #tabkit-overlay .tk-run {
     margin-right: 0;
+}
+#tabkit-overlay .tk-run-waiting::before {
+    content: '?';
+    padding: 0 5px;
+    border-radius: 3px;
+    background: rgba(0, 0, 0, .55);
+    color: #ffcc4d;
 }
 #tabkit-overlay .tk-run-done::before {
     content: '✓';
@@ -161,7 +196,14 @@ app-root .tabs > tab-header.tk-done::before {
     color: #3fb950;
     font-weight: bold;
 }
+#tabkit-popups .tk-popup-waiting {
+    border-left-color: #f0b429;
+}
+#tabkit-popups .tk-popup-waiting .tk-popup-mark {
+    color: #f0b429;
+}
 #tabkit-popups .tk-popup-text {
+    white-space: pre-line;
     flex: 1;
     min-width: 0;
     overflow-wrap: anywhere;

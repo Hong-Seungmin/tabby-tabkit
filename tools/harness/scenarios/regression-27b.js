@@ -20,5 +20,5 @@ module.exports = [
     const at = () => { const b = pane('split').frontend.xterm.buffer.active; return /> ?$/.test(b.getLine(b.baseY + b.cursorY).translateToString(false, 0, b.cursorX)) };
     key('split', 'ping -n 3 127.0.0.1 >nul\\r'); await sleep(500); await until(at, 6000); key('split', 'ping -n 3 127.0.0.1 >nul\\r'); await sleep(500); await until(at, 6000); await sleep(1500);
     s.running.finished = orig; s.cfg.runState.notify = false; window.Notification = real; return { ok: took.length === 2 && took.every(ms => ms > 1500 && ms < 3000) && notes === 0, detail: { took, notes } }`, name: '이어서 넣은 명령을 따로 세고 최소 시간보다 짧으면 알리지 않음' },
-  { eval: `${H} for (const t of [...s.app.tabs]) t.destroy(); s.cfg.saved = s.cfg.saved.filter(g => g.id !== 'r27b'); Object.assign(s.cfg.runState, { notifyMinSeconds: 10, notifySound: true }); await s.config.save(); return 'cleaned'` },
+  { eval: `${H} for (const t of [...s.app.tabs]) t.destroy(); s.cfg.saved = s.cfg.saved.filter(g => g.id !== 'r27b'); Object.assign(s.cfg.runState, { notifyMinSeconds: 10 }); await s.config.save(); return 'cleaned'` },
 ]

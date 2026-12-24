@@ -8,7 +8,7 @@ import { GroupTransferService } from '../services/groupTransfer.service'
 import { SessionHistoryEntry, SessionRestoreService } from '../services/sessionRestore.service'
 import { AUTO_GROUP_FIELDS, AutoGroupService, compile } from '../services/autoGroup.service'
 import { WorkspaceService } from '../services/workspace.service'
-import { FinishNotifierService } from '../services/finishNotifier.service'
+import { NotifierService } from '../services/notifier.service'
 import { serverInfoExamples } from '../services/serverInfo.service'
 import { ServerInfoConfig } from '../models'
 import { COPY_PRESETS, TOOLBAR_PRESETS, TOOLBAR_VARIABLES, ToolbarNameService } from '../services/toolbarName.service'
@@ -17,7 +17,7 @@ import { I18nKey, t as tr } from '../i18n'
 import { formatTime } from '../services/sessionRestore.service'
 
 /**
- * Settings → TabKit. "일반"(시작·세션), "탭 그룹", "툴바" 탭으로 나눈다.
+ * Settings → TabKit. "일반"(시작·세션), "탭 그룹", "알림", "툴바" 탭으로 나눈다.
  * 글자는 모두 번역 함수 t(key)로 보인다 (src/i18n).
  * 주의: 템플릿 안에 중괄호를 그대로 쓰면 Angular가 ICU 문법으로 해석해 Tabby 시작이 실패한다 (CI 템플릿 검사).
  */
@@ -29,6 +29,7 @@ import { formatTime } from '../services/sessionRestore.service'
     <ul class="nav nav-tabs mb-3">
         <li class="nav-item"><a class="nav-link" href="#" [class.active]="section === 'general'" (click)="$event.preventDefault(); section = 'general'">{{ t('s.tab.general') }}</a></li>
         <li class="nav-item"><a class="nav-link" href="#" [class.active]="section === 'groups'" (click)="$event.preventDefault(); section = 'groups'">{{ t('s.tab.groups') }}</a></li>
+        <li class="nav-item"><a class="nav-link" href="#" [class.active]="section === 'notifications'" (click)="$event.preventDefault(); section = 'notifications'">{{ t('s.tab.notifications') }}</a></li>
         <li class="nav-item"><a class="nav-link" href="#" [class.active]="section === 'toolbar'" (click)="$event.preventDefault(); section = 'toolbar'">{{ t('s.tab.toolbar') }}</a></li>
     </ul>
 
@@ -74,68 +75,6 @@ import { formatTime } from '../services/sessionRestore.service'
                 <span *ngIf="!store.saved.length" class="text-muted">{{ t('s.noSavedGroups') }}</span>
             </div>
         </div>
-
-        <h5 class="mt-4">{{ t('s.run.title') }}</h5>
-        <div class="text-muted mb-2">{{ t('s.run.desc') }}</div>
-        <div class="form-line">
-            <div class="header">
-                <div class="title">{{ t('s.run.showRunning') }}</div>
-                <div class="description">{{ t('s.run.showRunningDesc') }}</div>
-            </div>
-            <toggle [(ngModel)]="cfg.runState.showRunning" (ngModelChange)="save()"></toggle>
-        </div>
-        <div class="form-line">
-            <div class="header">
-                <div class="title">{{ t('s.run.showDone') }}</div>
-                <div class="description">{{ t('s.run.showDoneDesc') }}</div>
-            </div>
-            <toggle [(ngModel)]="cfg.runState.showDone" (ngModelChange)="save()"></toggle>
-        </div>
-        <div class="form-line">
-            <div class="header">
-                <div class="title">{{ t('s.run.notify') }}</div>
-                <div class="description">{{ t('s.run.notifyDesc') }}</div>
-            </div>
-            <toggle [(ngModel)]="cfg.runState.notify" (ngModelChange)="save()"></toggle>
-        </div>
-        <ng-container *ngIf="cfg.runState.notify">
-            <div class="form-line">
-                <div class="header">
-                    <div class="title">{{ t('s.run.minSeconds') }}</div>
-                    <div class="description">{{ t('s.run.minSecondsDesc') }}</div>
-                </div>
-                <input type="number" min="1" class="form-control tk-num" [(ngModel)]="cfg.runState.notifyMinSeconds" (ngModelChange)="save()">
-            </div>
-            <div class="form-line">
-                <div class="header">
-                    <div class="title">{{ t('s.run.method') }}</div>
-                    <div class="description">{{ cfg.runState.notifyMethod === 'tabby' ? t('s.run.tabbyDesc') : t('s.run.systemDesc') }}</div>
-                </div>
-                <select class="form-control" [(ngModel)]="cfg.runState.notifyMethod" (ngModelChange)="save()">
-                    <option value="system">{{ t('s.run.system') }}</option>
-                    <option value="tabby">{{ t('s.run.tabby') }}</option>
-                </select>
-            </div>
-            <ng-container *ngIf="cfg.runState.notifyMethod === 'tabby'">
-                <div class="form-line">
-                    <div class="header">
-                        <div class="title">{{ t('s.run.sound') }}</div>
-                    </div>
-                    <toggle [(ngModel)]="cfg.runState.notifySound" (ngModelChange)="save()"></toggle>
-                </div>
-                <div class="form-line" *ngIf="cfg.runState.notifySound">
-                    <div class="header">
-                        <div class="title">{{ t('s.run.volume') }}</div>
-                        <div class="description">{{ t('s.run.volumeDesc') }}</div>
-                    </div>
-                    <div class="d-flex align-items-center tk-volume">
-                        <input type="range" min="0" max="100" step="5" [(ngModel)]="cfg.runState.notifyVolume" (change)="save(); notifier.previewSound()">
-                        <span>{{ cfg.runState.notifyVolume }}%</span>
-                    </div>
-                </div>
-            </ng-container>
-            <button class="btn btn-secondary btn-sm mt-2" (click)="notifier.test()">{{ t('s.run.test') }}</button>
-        </ng-container>
 
         <h5 class="mt-4">{{ t('common.workspaces') }}</h5>
         <div class="text-muted mb-2">{{ t('s.ws.desc') }}</div>
@@ -263,6 +202,100 @@ import { formatTime } from '../services/sessionRestore.service'
 
         </div>
 
+    </div>
+
+    <!-- ============================== notifications ============================== -->
+    <div *ngIf="section === 'notifications'">
+        <h5>{{ t('s.nt.common') }}</h5>
+        <div class="text-muted mb-2">{{ t('s.nt.commonDesc') }}</div>
+        <div class="form-line">
+            <div class="header">
+                <div class="title">{{ t('s.run.method') }}</div>
+                <div class="description">{{ cfg.notifications.method === 'tabby' ? t('s.run.tabbyDesc') : t('s.run.systemDesc') }}</div>
+            </div>
+            <select class="form-control" [(ngModel)]="cfg.notifications.method" (ngModelChange)="save()">
+                <option value="system">{{ t('s.run.system') }}</option>
+                <option value="tabby">{{ t('s.run.tabby') }}</option>
+            </select>
+        </div>
+        <ng-container *ngIf="cfg.notifications.method === 'tabby'">
+            <div class="form-line">
+                <div class="header">
+                    <div class="title">{{ t('s.run.sound') }}</div>
+                </div>
+                <toggle [(ngModel)]="cfg.notifications.sound" (ngModelChange)="save()"></toggle>
+            </div>
+            <div class="form-line" *ngIf="cfg.notifications.sound">
+                <div class="header">
+                    <div class="title">{{ t('s.run.volume') }}</div>
+                    <div class="description">{{ t('s.run.volumeDesc') }}</div>
+                </div>
+                <div class="d-flex align-items-center tk-volume">
+                    <input type="range" min="0" max="100" step="5" [(ngModel)]="cfg.notifications.volume" (change)="save(); notifier.previewSound()">
+                    <span>{{ cfg.notifications.volume }}%</span>
+                </div>
+            </div>
+        </ng-container>
+        <button class="btn btn-secondary btn-sm mt-2" (click)="notifier.test()">{{ t('s.run.test') }}</button>
+
+        <h5 class="mt-4">{{ t('s.run.title') }}</h5>
+        <div class="text-muted mb-2">{{ t('s.run.desc') }}</div>
+        <div class="form-line">
+            <div class="header">
+                <div class="title">{{ t('s.run.showRunning') }}</div>
+                <div class="description">{{ t('s.run.showRunningDesc') }}</div>
+            </div>
+            <toggle [(ngModel)]="cfg.runState.showRunning" (ngModelChange)="save()"></toggle>
+        </div>
+        <div class="form-line">
+            <div class="header">
+                <div class="title">{{ t('s.run.showWaiting') }}</div>
+                <div class="description">{{ t('s.run.showWaitingDesc') }}</div>
+            </div>
+            <toggle [(ngModel)]="cfg.runState.showWaiting" (ngModelChange)="save()"></toggle>
+        </div>
+        <div class="form-line">
+            <div class="header">
+                <div class="title">{{ t('s.run.showDone') }}</div>
+                <div class="description">{{ t('s.run.showDoneDesc') }}</div>
+            </div>
+            <toggle [(ngModel)]="cfg.runState.showDone" (ngModelChange)="save()"></toggle>
+        </div>
+        <div class="form-line">
+            <div class="header">
+                <div class="title">{{ t('s.run.showElapsed') }}</div>
+                <div class="description">{{ t('s.run.showElapsedDesc') }}</div>
+            </div>
+            <toggle [(ngModel)]="cfg.runState.showElapsed" (ngModelChange)="save()"></toggle>
+        </div>
+        <div class="form-line">
+            <div class="header">
+                <div class="title">{{ t('s.run.notify') }}</div>
+                <div class="description">{{ t('s.run.notifyDesc') }}</div>
+            </div>
+            <toggle [(ngModel)]="cfg.runState.notify" (ngModelChange)="save()"></toggle>
+        </div>
+        <div class="form-line">
+            <div class="header">
+                <div class="title">{{ t('s.run.notifyWaiting') }}</div>
+                <div class="description">{{ t('s.run.notifyWaitingDesc') }}</div>
+            </div>
+            <toggle [(ngModel)]="cfg.runState.notifyWaiting" (ngModelChange)="save()"></toggle>
+        </div>
+        <div class="form-line">
+            <div class="header">
+                <div class="title">{{ t('s.run.minSeconds') }}</div>
+                <div class="description">{{ t('s.run.minSecondsDesc') }}</div>
+            </div>
+            <input type="number" min="1" class="form-control tk-num" [(ngModel)]="cfg.runState.notifyMinSeconds" (ngModelChange)="save()">
+        </div>
+        <div class="form-line">
+            <div class="header">
+                <div class="title">{{ t('s.run.confirmClose') }}</div>
+                <div class="description">{{ t('s.run.confirmCloseDesc') }}</div>
+            </div>
+            <toggle [(ngModel)]="cfg.runState.confirmClose" (ngModelChange)="save()"></toggle>
+        </div>
     </div>
 
     <!-- ============================== toolbar ============================== -->
@@ -411,7 +444,7 @@ import { formatTime } from '../services/sessionRestore.service'
     `],
 })
 export class TabKitSettingsComponent {
-    section: 'general' | 'groups' | 'toolbar' = 'general'
+    section: 'general' | 'groups' | 'notifications' | 'toolbar' = 'general'
     /** 번역 (템플릿에서 쓴다) */
     t (key: I18nKey, params?: Record<string, string | number>): string {
         return tr(key, params)
@@ -482,7 +515,7 @@ export class TabKitSettingsComponent {
         private toolbarName: ToolbarNameService,
         private autoGroup: AutoGroupService,
         public workspaces: WorkspaceService,
-        public notifier: FinishNotifierService,
+        public notifier: NotifierService,
     ) {
         this.history = this.sessionRestore.listHistory()
     }

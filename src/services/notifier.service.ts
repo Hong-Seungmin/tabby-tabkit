@@ -1,7 +1,7 @@
 import { Injectable, NgZone } from '@angular/core'
 import { AppService, BaseTabComponent, ConfigService, HostWindowService } from 'tabby-core'
 import { t } from '../i18n'
-import { RunStateConfig } from '../models'
+import { NotificationConfig } from '../models'
 import { duration } from './serverInfo.service'
 
 /** 팝업이 떠 있는 시간. Tabby 창을 보고 있는 동안만 센다 (자리를 비운 사이 사라지지 않도록) */
@@ -12,6 +12,14 @@ const POPUP_MAX = 4
 /** 여러 명령이 한꺼번에 끝나도 소리는 한 번만 낸다 */
 const SOUND_GAP_MS = 700
 
+export interface Message {
+    title: string
+    body: string
+    kind: 'done' | 'waiting'
+    /** 알림을 누르면 열 탭 */
+    tab: BaseTabComponent | null
+}
+
 interface Popup {
     el: HTMLElement
     tab: BaseTabComponent | null
@@ -20,13 +28,13 @@ interface Popup {
 }
 
 /**
- * 명령 완료 알림. 시스템 알림과 Tabby 창 안의 팝업 중 설정에서 고른 하나만 쓴다.
+ * TabKit 알림의 공통 부분. 시스템 알림과 Tabby 창 안의 팝업 중 설정에서 고른 하나만 쓴다.
  * - 시스템 알림: 소리는 OS 설정을 따른다. TabKit은 소리를 내지 않는다.
  * - Tabby 팝업: TabKit이 소리를 내고 크기를 조절한다.
  * 어느 쪽도 포커스를 옮기거나 창을 앞으로 가져오지 않는다. 사용자가 알림을 누를 때만 그 탭으로 이동한다.
  */
 @Injectable({ providedIn: 'root' })
-export class FinishNotifierService {
+export class NotifierService {
     private container: HTMLElement | null = null
     private popups: Popup[] = []
     private timer: any = null
@@ -46,18 +54,23 @@ export class FinishNotifierService {
         })
     }
 
-    get cfg (): RunStateConfig {
-        return this.config.store.tabkit.runState
+    get cfg (): NotificationConfig {
+        return this.config.store.tabkit.notifications
     }
 
     commandFinished (tab: BaseTabComponent, took: number): void {
         const d = duration(Math.round(took / 1000) * 1000)
-        this.send(t('run.notifyBody', { tab: tab.customTitle || tab.title, d }), tab)
+        this.send({ title: t('run.notifyTitle'), body: t('run.notifyBody', { tab: tab.customTitle || tab.title, d }), kind: 'done', tab })
+    }
+
+    /** question: 터미널에 보이는 질문 (예: Do you want to continue? [Y/n]) */
+    commandWaiting (tab: BaseTabComponent, question: string): void {
+        this.send({ title: t('run.waitTitle'), body: `${tab.customTitle || tab.title}\n${question}`, kind: 'waiting', tab })
     }
 
     /** 설정 화면의 "알림 시험" */
     test (): void {
-        this.send(t('run.notifyTest'), null)
+        this.send({ title: 'TabKit', body: t('run.notifyTest'), kind: 'done', tab: null })
     }
 
     /** 설정 화면에서 크기를 바꿀 때 들어 볼 수 있게 한다 */
@@ -66,16 +79,16 @@ export class FinishNotifierService {
         this.playSound()
     }
 
-    private send (body: string, tab: BaseTabComponent | null): void {
-        if (this.cfg.notifyMethod === 'tabby') {
-            this.zone.runOutsideAngular(() => this.showPopup(body, tab))
-            if (this.cfg.notifySound) {
+    send (message: Message): void {
+        if (this.cfg.method === 'tabby') {
+            this.zone.runOutsideAngular(() => this.showPopup(message))
+            if (this.cfg.sound) {
                 this.playSound()
             }
         } else {
             // silent를 지정하지 않으면 OS의 알림 소리 설정을 그대로 따른다
-            const n = new Notification(t('run.notifyTitle'), { body })
-            n.addEventListener('click', () => this.open(tab))
+            const n = new Notification(message.title, { body: message.body })
+            n.addEventListener('click', () => this.open(message.tab))
         }
     }
 
@@ -88,7 +101,7 @@ export class FinishNotifierService {
         }
     }
 
-    private showPopup (body: string, tab: BaseTabComponent | null): void {
+    private showPopup ({ title: heading, body, kind, tab }: Message): void {
         if (!this.container) {
             this.container = document.createElement('div')
             this.container.id = 'tabkit-popups'
@@ -97,15 +110,15 @@ export class FinishNotifierService {
         }
         // 포커스를 받을 수 있는 요소(button, tabindex)를 쓰지 않는다
         const el = document.createElement('div')
-        el.className = 'tk-popup'
+        el.className = `tk-popup tk-popup-${kind}`
         const mark = document.createElement('span')
         mark.className = 'tk-popup-mark'
-        mark.textContent = '✓'
+        mark.textContent = kind === 'waiting' ? '?' : '✓'
         const text = document.createElement('div')
         text.className = 'tk-popup-text'
         const title = document.createElement('div')
         title.className = 'tk-popup-title'
-        title.textContent = t('run.notifyTitle')
+        title.textContent = heading
         const line = document.createElement('div')
         line.textContent = body
         text.append(title, line)
@@ -160,14 +173,14 @@ export class FinishNotifierService {
 
     private playSound (): void {
         const now = Date.now()
-        if (now - this.lastSound < SOUND_GAP_MS || volumeGain(this.cfg.notifyVolume) === 0) {
+        if (now - this.lastSound < SOUND_GAP_MS || volumeGain(this.cfg.volume) === 0) {
             return
         }
         this.lastSound = now
         this.zone.runOutsideAngular(() => {
             try {
                 const ctx = new AudioContext()
-                const last = this.chime(ctx, this.cfg.notifyVolume)
+                const last = this.chime(ctx, this.cfg.volume)
                 // 다 울리면 오디오 장치를 놓아준다
                 last.onended = () => void ctx.close()
             } catch { /* 오디오 장치가 없는 환경 */ }

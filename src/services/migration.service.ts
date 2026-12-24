@@ -71,6 +71,15 @@ export class MigrationService {
             delete raw.tabkit.keepScrollback
             changed = true
         }
+        // 0.10.0에서 알림 공통 설정으로 옮긴 옵션
+        const run = raw.tabkit?.runState
+        for (const [from, to] of [['notifyMethod', 'method'], ['notifySound', 'sound'], ['notifyVolume', 'volume']]) {
+            if (run && from in run) {
+                this.config.store.tabkit.notifications[to] = run[from]
+                delete run[from]
+                changed = true
+            }
+        }
         const hotkeys = raw.hotkeys ?? {}
         for (const [from, to] of Object.entries(LEGACY_HOTKEYS)) {
             if (from in hotkeys) {

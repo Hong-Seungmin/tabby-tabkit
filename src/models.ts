@@ -107,22 +107,34 @@ export interface AutoGroupConfig {
     rules: AutoGroupRule[]
 }
 
-/** 명령 실행 상태 표시와 완료 알림 */
+/** 모든 TabKit 알림의 공통 설정 */
+export interface NotificationConfig {
+    /** system: OS 알림(소리도 OS 설정), tabby: Tabby 창 안의 팝업 */
+    method: 'system' | 'tabby'
+    /** Tabby 팝업일 때만: 소리 내기 */
+    sound: boolean
+    /** Tabby 팝업일 때만: 소리 크기 0~100 */
+    volume: number
+}
+
+/** 명령 상태 표시와 알림 */
 export interface RunStateConfig {
     /** 보지 않는 탭에 실행 중 표시 */
     showRunning: boolean
+    /** 입력을 기다리며 멈춘 명령을 따로 표시 */
+    showWaiting: boolean
     /** 끝나면 탭을 볼 때까지 완료 표시 */
     showDone: boolean
-    /** 끝나면 알림 */
+    /** 표시와 함께 탭 이름 뒤에 걸린 시간 */
+    showElapsed: boolean
+    /** 알림 기본값. 탭마다 우클릭으로 바꿀 수 있다 (TabNotifyService) */
     notify: boolean
-    /** 이 시간(초) 이상 걸린 명령만 알림 */
+    /** 입력을 기다릴 때도 알림 */
+    notifyWaiting: boolean
+    /** 이 시간(초) 이상 걸린 명령만 완료 알림 */
     notifyMinSeconds: number
-    /** system: OS 알림(소리도 OS 설정), tabby: Tabby 창 안의 팝업 */
-    notifyMethod: 'system' | 'tabby'
-    /** Tabby 팝업일 때만: 소리 내기 */
-    notifySound: boolean
-    /** Tabby 팝업일 때만: 소리 크기 0~100 */
-    notifyVolume: number
+    /** 실행 중인 탭을 닫을 때 확인 */
+    confirmClose: boolean
 }
 
 export interface TabKitConfig {
@@ -141,7 +153,9 @@ export interface TabKitConfig {
     toolbar: ToolbarConfig
     /** 자동 그룹 배정 */
     autoGroup: AutoGroupConfig
-    /** 명령 실행 상태 */
+    /** 알림 공통 */
+    notifications: NotificationConfig
+    /** 명령 상태 */
     runState: RunStateConfig
     /** 작업 공간 */
     workspaces: Workspace[]

@@ -6,6 +6,7 @@ import { GroupOpenerService } from './groupOpener.service'
 import { GroupRuntimeService } from './groupRuntime.service'
 import { GroupStoreService } from './groupStore.service'
 import { SessionRestoreService, formatTime } from './sessionRestore.service'
+import { RunningWatchService } from './runningWatch.service'
 import { WorkspaceService } from './workspace.service'
 import { t } from '../i18n'
 
@@ -24,6 +25,7 @@ export class GroupActionsService {
         private opener: GroupOpenerService,
         private sessionRestore: SessionRestoreService,
         private workspaces: WorkspaceService,
+        private running: RunningWatchService,
     ) { }
 
     /** 즐겨찾기 → 최근 사용 → 목록 순서 */
@@ -161,13 +163,18 @@ export class GroupActionsService {
         if (!group) {
             return
         }
-        const count = this.runtime.groupMembers(instanceId).length
-        const choice = await this.choose(t('dialog.closeGroupTabs', { name: group.name, count }), [
+        const members = this.runtime.groupMembers(instanceId)
+        const count = members.length
+        // 닫기 확인을 껐으면 Tabby의 기본 확인에 맡긴다
+        const busyTabs = this.running.cfg.confirmClose ? members.filter(m => this.running.isBusy(m)) : []
+        const busy = busyTabs.map(m => m.customTitle || m.title)
+        const warning = busy.length ? ` · ${t('dialog.closeRunning', { tabs: busy.slice(0, 5).join(', ') + (busy.length > 5 ? ' …' : '') })}` : ''
+        const choice = await this.choose(t('dialog.closeGroupTabs', { name: group.name, count }) + warning, [
             { name: t('common.cancel'), result: 'cancel' },
             { name: t('dialog.closeTabs', { count }), description: t('dialog.closeTabsDesc'), result: 'close' },
         ])
         if (choice === 'close') {
-            await this.runtime.closeGroup(instanceId)
+            await this.runtime.closeGroup(instanceId, busyTabs)
         }
     }
 
