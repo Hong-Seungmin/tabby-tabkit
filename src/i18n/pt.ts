@@ -169,10 +169,6 @@ export const pt: Catalog = {
     'field.title': 'Nome da aba',
 
     // ---------------------------------------------------------------- server info
-    'info.ex.load': 'Carga',
-    'info.ex.memory': 'Memória',
-    'info.ex.disk': 'Disco',
-    'info.ex.uptime': 'Uptime',
     'info.noResponseMsg': 'O servidor não está respondendo',
     'info.execUnsupported': 'Esta conexão SSH não permite executar comandos',
     'info.disconnectedChip': 'Desconectado · há {ago}',

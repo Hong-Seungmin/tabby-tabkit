@@ -158,10 +158,6 @@ export const zhCN: Catalog = {
     'field.title': '标签页名称',
 
     // ---------------------------------------------------------------- server info
-    'info.ex.load': '负载',
-    'info.ex.memory': '内存',
-    'info.ex.disk': '磁盘',
-    'info.ex.uptime': '运行时间',
     'info.noResponseMsg': '服务器无响应',
     'info.execUnsupported': '此 SSH 连接不支持运行命令',
     'info.disconnectedChip': '已断开 · {ago}前',

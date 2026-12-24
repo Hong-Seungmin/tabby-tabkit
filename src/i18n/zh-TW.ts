@@ -158,10 +158,6 @@ export const zhTW: Catalog = {
     'field.title': '分頁名稱',
 
     // ---------------------------------------------------------------- server info
-    'info.ex.load': '負載',
-    'info.ex.memory': '記憶體',
-    'info.ex.disk': '磁碟',
-    'info.ex.uptime': '運作時間',
     'info.noResponseMsg': '伺服器沒有回應',
     'info.execUnsupported': '此 SSH 連線不支援執行指令',
     'info.disconnectedChip': '已中斷 · {ago}前',

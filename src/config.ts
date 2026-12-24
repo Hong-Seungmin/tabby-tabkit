@@ -43,6 +43,7 @@ export class TabKitConfigProvider extends ConfigProvider {
                     timeout: 10,
                     showUptime: true,
                     items: [],
+                    englishLabels: false,
                 },
             },
         },

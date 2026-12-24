@@ -169,10 +169,6 @@ export const de: Catalog = {
     'field.title': 'Tab-Name',
 
     // ---------------------------------------------------------------- server info
-    'info.ex.load': 'Last',
-    'info.ex.memory': 'Speicher',
-    'info.ex.disk': 'Festplatte',
-    'info.ex.uptime': 'Laufzeit',
     'info.noResponseMsg': 'Der Server antwortet nicht',
     'info.execUnsupported': 'Diese SSH-Verbindung unterstützt keine Befehlsausführung',
     'info.disconnectedChip': 'Getrennt · vor {ago}',

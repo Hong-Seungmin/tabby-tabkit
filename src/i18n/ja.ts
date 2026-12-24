@@ -158,10 +158,6 @@ export const ja: Catalog = {
     'field.title': 'タブ名',
 
     // ---------------------------------------------------------------- server info
-    'info.ex.load': '負荷',
-    'info.ex.memory': 'メモリ',
-    'info.ex.disk': 'ディスク',
-    'info.ex.uptime': '稼働時間',
     'info.noResponseMsg': 'サーバーが応答していません',
     'info.execUnsupported': 'この SSH 接続ではコマンドを実行できません',
     'info.disconnectedChip': '切断 · {ago}前',

@@ -16,6 +16,14 @@ const LEGACY_STORAGE: Record<string, string> = {
     'tabGroups.lastSessionHistory': 'tabkit.lastSessionHistory',
 }
 
+/** 0.10.0까지 '예시 넣기'가 화면 언어로 저장하던 서버 정보 이름 */
+const OLD_INFO_LABELS = [
+    { name: 'Load', command: /loadavg/, old: ['Last', 'Carga', 'Charge', '負荷', '부하', 'Нагрузка', '负载', '負載'] },
+    { name: 'Memory', command: /\bfree\b/, old: ['Speicher', 'Memoria', 'Mémoire', 'メモリ', '메모리', 'Memória', 'Память', '内存', '記憶體'] },
+    { name: 'Disk', command: /\bdf\b/, old: ['Festplatte', 'Disco', 'Disque', 'ディスク', '디스크', 'Диск', '磁盘', '磁碟'] },
+    { name: 'Uptime', command: /\buptime\b/, old: ['Laufzeit', 'Tiempo activo', '稼働時間', '가동', 'Аптайм', '运行时间', '運作時間'] },
+]
+
 @Injectable({ providedIn: 'root' })
 export class MigrationService {
     constructor (
@@ -79,6 +87,16 @@ export class MigrationService {
                 delete run[from]
                 changed = true
             }
+        }
+        // 0.10.1: 예시 이름은 영문이 기본이다. 한 번만 바꿔, 나중에 직접 정한 이름은 건드리지 않는다
+        const info = this.config.store.tabkit.toolbar.info
+        if (!info.englishLabels) {
+            info.items = (info.items ?? []).map((item: any) => {
+                const known = OLD_INFO_LABELS.find(x => x.old.includes(item.label) && x.command.test(item.command))
+                return known ? { ...item, label: known.name } : item
+            })
+            info.englishLabels = true
+            changed = true
         }
         const hotkeys = raw.hotkeys ?? {}
         for (const [from, to] of Object.entries(LEGACY_HOTKEYS)) {

@@ -169,10 +169,6 @@ export const fr: Catalog = {
     'field.title': 'Nom de l’onglet',
 
     // ---------------------------------------------------------------- server info
-    'info.ex.load': 'Charge',
-    'info.ex.memory': 'Mémoire',
-    'info.ex.disk': 'Disque',
-    'info.ex.uptime': 'Uptime',
     'info.noResponseMsg': 'Le serveur ne répond pas',
     'info.execUnsupported': 'Cette connexion SSH ne permet pas d’exécuter des commandes',
     'info.disconnectedChip': 'Déconnecté · il y a {ago}',

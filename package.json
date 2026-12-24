@@ -1,6 +1,6 @@
 {
   "name": "tabby-tabkit",
-  "version": "0.10.0",
+  "version": "0.10.1",
   "description": "Tab management for Tabby: tab groups you can save, collapse and drag, session restore and named workspaces, rule-based auto grouping, custom toolbar names and live server info for SSH tabs. 10 languages.",
   "keywords": [
     "tabby-plugin",

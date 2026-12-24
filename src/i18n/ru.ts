@@ -178,10 +178,6 @@ export const ru: Catalog = {
     'field.title': 'Название вкладки',
 
     // ---------------------------------------------------------------- server info
-    'info.ex.load': 'Нагрузка',
-    'info.ex.memory': 'Память',
-    'info.ex.disk': 'Диск',
-    'info.ex.uptime': 'Аптайм',
     'info.noResponseMsg': 'Сервер не отвечает',
     'info.execUnsupported': 'Это SSH-соединение не поддерживает выполнение команд',
     'info.disconnectedChip': 'Отключено · {ago} назад',
