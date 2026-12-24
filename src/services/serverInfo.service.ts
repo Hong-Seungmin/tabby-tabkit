@@ -542,7 +542,7 @@ function shorten (value: string): string {
     return one.length > CHIP_MAX ? one.slice(0, CHIP_MAX - 1) + '…' : one
 }
 
-function duration (ms: number): string {
+export function duration (ms: number): string {
     const s = Math.max(0, Math.floor(ms / 1000))
     if (s < 60) {
         return t('time.seconds', { n: s })

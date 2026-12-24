@@ -107,6 +107,19 @@ export interface AutoGroupConfig {
     rules: AutoGroupRule[]
 }
 
+/** 명령 실행 상태 표시와 완료 알림 */
+export interface RunStateConfig {
+    /** 보지 않는 탭에 실행 중 표시 */
+    showRunning: boolean
+    /** 끝나면 탭을 볼 때까지 완료 표시 */
+    showDone: boolean
+    /** 끝나면 Windows 등 OS 알림 */
+    notify: boolean
+    /** 이 시간(초) 이상 걸린 명령만 알림 */
+    notifyMinSeconds: number
+    notifySound: boolean
+}
+
 export interface TabKitConfig {
     saved: SavedGroup[]
     /** 종료할 때 열린 그룹의 상태를 저장된 그룹에 반영 */
@@ -123,6 +136,8 @@ export interface TabKitConfig {
     toolbar: ToolbarConfig
     /** 자동 그룹 배정 */
     autoGroup: AutoGroupConfig
+    /** 명령 실행 상태 */
+    runState: RunStateConfig
     /** 작업 공간 */
     workspaces: Workspace[]
 }

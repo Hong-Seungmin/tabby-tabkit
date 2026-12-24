@@ -5,7 +5,9 @@ import { OpenGroup } from '../models'
 import { GROUP_STYLE } from '../style'
 import { ConnectionWatchService } from './connectionWatch.service'
 import { GroupRuntimeService } from './groupRuntime.service'
-import { t } from '../i18n'
+import { RunningWatchService, TabRunInfo } from './runningWatch.service'
+import { duration } from './serverInfo.service'
+import { intlLocale, t } from '../i18n'
 
 /** Tabby 탭바 DOM 선택자. Tabby 버전이 바뀌면 이 두 곳만 점검한다 */
 const TABS_CONTAINER = 'app-root .tabs'
@@ -45,6 +47,7 @@ export class TabBarDecorator {
         private config: ConfigService,
         private runtime: GroupRuntimeService,
         private connections: ConnectionWatchService,
+        private running: RunningWatchService,
         private zone: NgZone,
     ) { }
 
@@ -59,6 +62,7 @@ export class TabBarDecorator {
         }
         this.installed = true
         this.connections.changed$.subscribe(() => this.queue())
+        this.running.changed$.subscribe(() => this.queue())
         const style = document.createElement('style')
         style.id = 'tabkit-style'
         style.textContent = GROUP_STYLE
@@ -163,12 +167,13 @@ export class TabBarDecorator {
             setClass(el, 'tg-group-end', !!group && next !== gid)
             setClass(el, 'tg-hidden', !!group?.collapsed && !isStart)
             setClass(el, 'tg-collapsed-head', !!group?.collapsed && isStart)
+            const run = this.running.stateOf(tab)
+            setClass(el, 'tk-running', run?.state === 'running')
+            setClass(el, 'tk-done', run?.state === 'done')
+            const name = tab.customTitle || tab.title
+            setTitle(el, group || run ? [group ? `[${group.name}] ${name}` : name, run ? runTip(run) : ''].filter(x => x).join('\n') : null)
             if (group) {
                 setStyleVar(el, '--tg-color', group.color)
-                const title = `[${group.name}] ${tab.customTitle || tab.title}`
-                if (el.getAttribute('title') !== title) {
-                    el.setAttribute('title', title)
-                }
             } else {
                 if (el.style.getPropertyValue('--tg-color')) {
                     el.style.removeProperty('--tg-color')
@@ -290,14 +295,23 @@ export class TabBarDecorator {
         const arrow = group.collapsed ? '▸' : '▾'
         const text = group.collapsed ? `${group.name} (${count})` : group.name
         const dead = this.connections.countFor(group.instanceId)
-        const key = `${arrow}${text}|${dead}`
+        // 접힌 그룹은 탭이 안 보이므로 이름표가 대신 알린다. 하나라도 실행 중이면 실행 중이 먼저다
+        const states = group.collapsed ? this.runtime.groupMembers(group.instanceId).map(m => this.running.stateOf(m)?.state) : []
+        const run = states.includes('running') ? 'running' : states.includes('done') ? 'done' : ''
+        const key = `${arrow}${text}|${dead}|${run}`
         if (label.dataset.text !== key) {
             label.dataset.text = key
             label.textContent = ''
             const a = document.createElement('span')
             a.className = 'tk-arrow'
             a.textContent = arrow
-            label.append(a, document.createTextNode(text))
+            label.append(a)
+            if (run) {
+                const r = document.createElement('span')
+                r.className = `tk-run tk-run-${run}`
+                label.append(r)
+            }
+            label.append(document.createTextNode(text))
             if (dead) {
                 const b = document.createElement('span')
                 b.className = 'tk-dead'
@@ -309,8 +323,9 @@ export class TabBarDecorator {
         setClass(label, 'tk-collapsed', !!group.collapsed)
         const deadTip = dead ? ` (${t('label.deadTip', { count: dead })})` : ''
         const tip = t('label.tip', { name: group.name, dead: deadTip, action: group.collapsed ? t('label.expand') : t('label.collapse') })
-        if (label.title !== tip) {
-            label.title = tip
+        const full = run ? `${tip}\n${run === 'running' ? t('run.groupRunning') : t('run.groupDone')}` : tip
+        if (label.title !== full) {
+            label.title = full
         }
     }
 }
@@ -330,6 +345,24 @@ function place (el: HTMLElement, left: number, top: number, width: number | null
     const w = width === null ? '' : `${Math.round(width)}px`
     if (s.width !== w) {
         s.width = w
+    }
+}
+
+function runTip (run: TabRunInfo): string {
+    const time = new Date(run.at).toLocaleTimeString(intlLocale(), { hour: '2-digit', minute: '2-digit' })
+    return run.state === 'running' ? t('run.runningTip', { time }) : t('run.doneTip', { time, d: duration(run.took ?? 0) })
+}
+
+/** TabKit이 단 툴팁만 바꾸고 지운다 */
+function setTitle (el: HTMLElement, title: string | null): void {
+    if (title === null) {
+        if (el.dataset.tkTitle) {
+            delete el.dataset.tkTitle
+            el.removeAttribute('title')
+        }
+    } else if (el.getAttribute('title') !== title) {
+        el.dataset.tkTitle = '1'
+        el.setAttribute('title', title)
     }
 }
 
