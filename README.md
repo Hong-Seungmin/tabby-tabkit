@@ -27,6 +27,7 @@ If you keep a dozen SSH sessions open, TabKit keeps them organized: group them b
 | 💼 **Workspaces** | Save everything that's open under a name ("Daily ops", "Release night") and switch back to it any time. |
 | 🧭 **Auto grouping** | Rules by host, user@host, profile name, profile group or tab name (regex) put new tabs into the right group automatically. |
 | ⚠️ **Dropped connections** | Group headers show how many connections dropped (⚠2). Reconnect or close them per group. |
+| ⏳ **Command status** | A spinning ring on tabs where a command is still running, a green check when it finishes, and an optional system notification. Works over SSH without installing anything on the server. |
 | 🏷️ **Toolbar names** | Replace `root@10.0.0.1:22` with names you can read, per profile or per pane, and right-click to copy connection info in your format. |
 | 📈 **Server info** | Run your own commands on the SSH server (load, memory, disk…) and see the results right in the toolbar, together with how long each terminal has been connected. Nothing is typed into your terminal. |
 | 🔐 **Connect on activation** | Tabs that need authentication connect when you first open them, so a group of 10 servers doesn't throw 10 password prompts at you at once. |
@@ -109,6 +110,9 @@ If you keep a dozen SSH sessions open, TabKit keeps them organized: group them b
 **General**
 - **On startup**: restore the last session / open selected groups (toggle and drag ⠿ to order) / ask / do nothing.
   - If Tabby's own **Restore terminal tabs on app start** is on, Tabby restores the tabs; TabKit then only reassigns the groups (name, color, collapsed state) and this option is shown disabled.
+- **Command status**: show running commands, show finished commands, notify when a command finishes (off by default; minimum duration and sound). Each can be turned on or off separately.
+  - TabKit only reads what the terminal already receives: the prompt signals that bash 5.1+, zsh and fish send, OSC 133/633 and OSC 9;4. For other shells it watches for the prompt to come back after you press Enter.
+  - Not shown: commands inside tmux or screen, full-screen programs such as vim, and tabs you have never opened. A command waiting for a password or a y/n answer counts as running. Very old shells with an unusual prompt show the ring only while output keeps coming.
 - **Workspaces**: open, overwrite with the current state, rename, delete. Workspaces stay until you delete them and are stored in `config.yaml` without passwords. Opening adds the tabs after the current tab and skips groups that are already open.
 - **Previous session history**: the last 5 states at exit. Exiting again with the same state only updates the time.
 - **Import / export**: saved groups as JSON (file or clipboard), or create a group from a profile group.

@@ -74,6 +74,45 @@ import { formatTime } from '../services/sessionRestore.service'
             </div>
         </div>
 
+        <h5 class="mt-4">{{ t('s.run.title') }}</h5>
+        <div class="text-muted mb-2">{{ t('s.run.desc') }}</div>
+        <div class="form-line">
+            <div class="header">
+                <div class="title">{{ t('s.run.showRunning') }}</div>
+                <div class="description">{{ t('s.run.showRunningDesc') }}</div>
+            </div>
+            <toggle [(ngModel)]="cfg.runState.showRunning" (ngModelChange)="save()"></toggle>
+        </div>
+        <div class="form-line">
+            <div class="header">
+                <div class="title">{{ t('s.run.showDone') }}</div>
+                <div class="description">{{ t('s.run.showDoneDesc') }}</div>
+            </div>
+            <toggle [(ngModel)]="cfg.runState.showDone" (ngModelChange)="save()"></toggle>
+        </div>
+        <div class="form-line">
+            <div class="header">
+                <div class="title">{{ t('s.run.notify') }}</div>
+                <div class="description">{{ t('s.run.notifyDesc') }}</div>
+            </div>
+            <toggle [(ngModel)]="cfg.runState.notify" (ngModelChange)="save()"></toggle>
+        </div>
+        <ng-container *ngIf="cfg.runState.notify">
+            <div class="form-line">
+                <div class="header">
+                    <div class="title">{{ t('s.run.minSeconds') }}</div>
+                    <div class="description">{{ t('s.run.minSecondsDesc') }}</div>
+                </div>
+                <input type="number" min="1" class="form-control tk-num" [(ngModel)]="cfg.runState.notifyMinSeconds" (ngModelChange)="save()">
+            </div>
+            <div class="form-line">
+                <div class="header">
+                    <div class="title">{{ t('s.run.sound') }}</div>
+                </div>
+                <toggle [(ngModel)]="cfg.runState.notifySound" (ngModelChange)="save()"></toggle>
+            </div>
+        </ng-container>
+
         <h5 class="mt-4">{{ t('common.workspaces') }}</h5>
         <div class="text-muted mb-2">{{ t('s.ws.desc') }}</div>
         <div *ngIf="!workspaces.list.length" class="text-muted mb-2">{{ t('s.ws.none') }}</div>

@@ -24,6 +24,7 @@ import { WorkspaceService } from './workspace.service'
 import { ConnectionWatchService } from './connectionWatch.service'
 import { ToolbarNameService } from './toolbarName.service'
 import { ServerInfoService } from './serverInfo.service'
+import { RunningWatchService } from './runningWatch.service'
 
 /** 플러그인 시작점. 각 서비스를 켜고, 테스트 도구용 핸들을 window.__tabkit에 둔다 */
 @Injectable({ providedIn: 'root' })
@@ -55,6 +56,7 @@ export class TabKitService {
         public toolbarName: ToolbarNameService,
         public serverInfo: ServerInfoService,
         public connections: ConnectionWatchService,
+        public running: RunningWatchService,
         public autoGroup: AutoGroupService,
         public workspaces: WorkspaceService,
         public i18n: I18nService,
@@ -75,6 +77,7 @@ export class TabKitService {
         this.toolbarName.install()
         this.serverInfo.install()
         this.connections.install()
+        this.running.install()
         this.autoGroup.install()
         this.sessionRestore.init(migrated)
         // Tabby 언어를 바꾸면 탭바 이름표·툴바 이름을 새 언어로 다시 그린다

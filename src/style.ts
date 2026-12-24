@@ -78,6 +78,56 @@ app-root .tabs.tk-vertical > tab-header.tg-collapsed-head {
     min-height: var(--tg-label-h, 0px) !important;
     max-height: var(--tg-label-h, 0px) !important;
 }
+/* 명령 실행 상태: 고리(실행 중)와 체크(완료). 탭이 좁아도 잘리지 않도록 이름 안이 아니라 탭 맨 앞에 둔다 */
+@keyframes tk-spin {
+    to { transform: rotate(360deg); }
+}
+app-root .tabs > tab-header.tk-running::before,
+#tabkit-overlay .tk-run-running {
+    content: '';
+    display: inline-block;
+    flex: none;
+    align-self: center;
+    box-sizing: border-box;
+    width: 10px;
+    height: 10px;
+    margin-right: 6px;
+    vertical-align: -1px;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: tk-spin 1.1s linear infinite;
+}
+app-root .tabs > tab-header.tk-done::before {
+    content: '✓';
+    flex: none;
+    align-self: center;
+    width: 10px;
+    margin-right: 6px;
+    font-weight: bold;
+    color: #3fb950;
+}
+#tabkit-overlay .tk-run {
+    margin-right: 0;
+}
+#tabkit-overlay .tk-run-done::before {
+    content: '✓';
+    padding: 0 4px;
+    border-radius: 3px;
+    background: rgba(0, 0, 0, .55);
+    color: #5fe07a;
+}
+/* 애니메이션을 끈 환경: 돌지 않는 점 */
+@media (prefers-reduced-motion: reduce) {
+    app-root .tabs > tab-header.tk-running::before,
+    #tabkit-overlay .tk-run-running {
+        animation: none;
+        width: 8px;
+        height: 8px;
+        border: 0;
+        background: currentColor;
+    }
+}
 /* 그룹 이동 미리보기 */
 app-root .tabs > tab-header.tk-shift {
     transition: transform 150ms ease;
